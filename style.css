@@ -392,9 +392,132 @@ em {
 .floating-whatsapp:hover { transform: translateY(-3px) scale(1.05); }
 
 /* SAFE REVEAL (never permanently hidden even before scroll observer fires) */
-.reveal { transition: opacity 0.6s ease, transform 0.6s ease; }
-.reveal.pre-anim { opacity: 0; transform: translateY(16px); }
-.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal { transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
+.reveal.pre-anim { opacity: 0; transform: translateY(22px) scale(0.985); }
+.reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+/* ===== STUDIO MOTION UPGRADES ===== */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; height: 2.5px; width: 0%; z-index: 60;
+  background: linear-gradient(90deg, var(--gold), var(--emerald));
+  box-shadow: 0 0 12px rgba(44, 229, 138, 0.7);
+  pointer-events: none; transition: width 0.08s linear;
+}
+
+/* Header active scroll-spy + logo pulse */
+.nav > a:not(.nav-cta) { position: relative; transition: color 0.2s; }
+.nav > a:not(.nav-cta)::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1.5px;
+  background: var(--emerald); transform: scaleX(0); transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav > a:not(.nav-cta):hover::after,
+.nav > a:not(.nav-cta).active::after { transform: scaleX(1); }
+.nav > a:not(.nav-cta).active { color: var(--text); }
+.brand-mark { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s; }
+.brand:hover .brand-mark { transform: rotate(-6deg) scale(1.06); border-color: var(--emerald); }
+
+/* Staggered hero entrance choreography */
+@keyframes heroRise {
+  from { opacity: 0; transform: translateY(22px); filter: blur(6px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.hero-copy .eyebrow { animation: heroRise 0.65s cubic-bezier(0.22,1,0.36,1) 0.05s both; }
+.hero-copy h1 { animation: heroRise 0.75s cubic-bezier(0.22,1,0.36,1) 0.14s both; }
+.hero-copy .hero-lede { animation: heroRise 0.75s cubic-bezier(0.22,1,0.36,1) 0.26s both; }
+.hero-copy .hero-actions { animation: heroRise 0.75s cubic-bezier(0.22,1,0.36,1) 0.36s both; }
+.hero-copy .hero-footnote { animation: heroRise 0.75s cubic-bezier(0.22,1,0.36,1) 0.46s both; }
+.hero-art { animation: heroRise 0.9s cubic-bezier(0.22,1,0.36,1) 0.22s both; }
+
+/* Ambient hero aura & floating badges */
+.hero { position: relative; }
+.hero::before {
+  content: ""; position: absolute; left: -12%; top: 8%; width: 480px; height: 480px;
+  border-radius: 50%; pointer-events: none; z-index: -1;
+  background: radial-gradient(circle, rgba(201,185,138,0.11), transparent 68%);
+  animation: drift 11s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(48px, 32px) scale(1.12); }
+}
+.status-dot, .live-pill { animation: liveBlink 2.2s ease-in-out infinite; }
+@keyframes liveBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.mark-card {
+  animation: floatCard 6s ease-in-out infinite;
+  position: relative; overflow: hidden;
+  transition: transform 0.2s ease-out;
+}
+@keyframes floatCard {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-9px); }
+}
+.mark-card::after {
+  content: ""; position: absolute; inset: -40%; width: 55%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.14) 50%, transparent 80%);
+  transform: translateX(-160%) rotate(18deg);
+  animation: cardSheen 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes cardSheen {
+  0%, 60% { transform: translateX(-160%) rotate(18deg); }
+  100% { transform: translateX(310%) rotate(18deg); }
+}
+.ring-inner { animation: spinRev 24s linear infinite; border-style: solid; border-top-color: rgba(44,229,138,0.75); }
+@keyframes spinRev { to { transform: rotate(-360deg); } }
+.badge-tl { animation: floatBadgeA 4.8s ease-in-out infinite; }
+.badge-br { animation: floatBadgeB 5.4s ease-in-out infinite; }
+@keyframes floatBadgeA { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes floatBadgeB { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(7px); } }
+
+/* Button shimmer glint */
+.button-primary, .nav-cta { position: relative; overflow: hidden; }
+.button-primary::before, .nav-cta::before {
+  content: ""; position: absolute; top: 0; left: -120%; width: 70%; height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255,255,255,0.38), transparent);
+  transform: skewX(-20deg); transition: left 0.55s cubic-bezier(0.22,1,0.36,1);
+  pointer-events: none;
+}
+.button-primary:hover::before, .nav-cta:hover::before { left: 150%; }
+
+/* Pause marquee cleanly on hover */
+.ticker:hover .ticker-track { animation-play-state: paused; }
+
+/* Cursor-tracked spotlight glow on cards */
+.service-card, .work-card, .price-card { position: relative; overflow: hidden; }
+.service-card::before, .price-card:not(.featured)::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(44, 229, 138, 0.13), transparent 65%);
+  transition: opacity 0.25s ease;
+}
+.service-card:hover::before, .price-card:not(.featured):hover::before { opacity: 1; }
+.service-icon, .work-arrow, .process-item b { transition: transform 0.25s cubic-bezier(0.22,1,0.36,1); }
+.service-card:hover .service-icon, .work-card:hover .work-arrow, .process-item:hover b { transform: translate(4px, -4px); }
+
+/* Animated pricing panel switch */
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.pricing-grid.panel-enter { animation: panelIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Process row hover slide */
+.process-item { transition: background 0.25s, padding-left 0.25s, padding-right 0.25s; border-radius: 10px; }
+.process-item:hover { background: rgba(44, 229, 138, 0.04); padding-left: 14px; padding-right: 10px; }
+
+/* Floating WhatsApp soft radar pulse */
+.floating-whatsapp::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid rgba(37, 211, 102, 0.7); z-index: -1;
+  animation: waPulse 2.4s ease-out infinite;
+}
+@keyframes waPulse {
+  0% { transform: scale(1); opacity: 0.75; }
+  100% { transform: scale(1.62); opacity: 0; }
+}
 
 /* RESPONSIVE */
 @media (max-width: 1024px) {
