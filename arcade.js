@@ -58,7 +58,7 @@
     const anyScore = scores.dial > 0 || scores.catch > 0 || scores.beat > 0;
     if (footerSummary) {
       footerSummary.textContent = anyScore
-        ? `Best — Dial: ${scores.dial} streak · Catch: ${scores.catch} · Beat: ${scores.beat}`
+        ? `Best: Dial ${scores.dial} · Catch ${scores.catch} · Beat ${scores.beat}`
         : 'High scores save locally in your browser.';
     }
     if (shareBtn) {

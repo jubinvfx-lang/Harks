@@ -569,19 +569,27 @@ em {
 }
 /* ===== HARKS MINI ARCADE ===== */
 .floating-arcade {
-  position: fixed; z-index: 49; right: 20px; bottom: 86px;
-  height: 44px; padding: 0 16px 0 13px; border-radius: 999px;
+  position: fixed; z-index: 49; left: 20px; bottom: 24px;
+  height: 46px; padding: 0 18px 0 14px; border-radius: 999px;
   display: inline-flex; align-items: center; gap: 8px;
   background: rgba(12, 28, 22, 0.94); color: var(--text);
   border: 1px solid rgba(201, 185, 138, 0.45);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
   backdrop-filter: blur(12px);
   font: 600 11px 'DM Mono', monospace; letter-spacing: 0.14em;
+  overflow: hidden;
   cursor: pointer; transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), border-color 0.2s, background 0.2s;
+}
+.floating-arcade::before {
+  content: ""; position: absolute; top: 0; left: -120%; width: 65%; height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(201, 185, 138, 0.28), transparent);
+  transform: skewX(-20deg); transition: left 0.55s cubic-bezier(0.22,1,0.36,1);
+  pointer-events: none;
 }
 .floating-arcade:hover {
   transform: translateY(-3px); border-color: var(--emerald); background: var(--bg-2);
 }
+.floating-arcade:hover::before { left: 150%; }
 .arcade-fab-dot {
   width: 6px; height: 6px; border-radius: 50%; background: var(--emerald);
   box-shadow: 0 0 10px var(--emerald); animation: liveBlink 2.2s ease-in-out infinite;
@@ -756,7 +764,7 @@ em {
 
 @media (max-width: 720px) {
   .floating-arcade {
-    right: 20px; bottom: 84px; height: 42px; padding: 0 13px 0 11px;
+    left: 16px; right: auto; bottom: 20px; height: 44px; padding: 0 15px 0 12px;
   }
   .arcade-dialog { padding: 18px 15px 16px; border-radius: 20px; }
   .arcade-header .eyebrow { font-size: 9.5px; letter-spacing: 0.08em; }
