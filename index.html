@@ -554,7 +554,109 @@
     </div>
   </footer>
 
+  <button class="floating-arcade" id="arcade-open-btn" type="button" aria-haspopup="dialog" aria-controls="arcade-modal" aria-label="Open HARKS Mini Arcade">
+    <span class="arcade-fab-dot" aria-hidden="true"></span>
+    <span class="arcade-fab-icon" aria-hidden="true">▶</span>
+    <span class="arcade-fab-label">PLAY</span>
+  </button>
+
   <a class="floating-whatsapp" href="https://wa.me/916374915615?text=Hi%20HARKS%2C%20I%27d%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener" aria-label="Chat with HARKS on WhatsApp">✆</a>
+
+  <!-- HARKS MINI ARCADE MODAL -->
+  <div class="arcade-modal" id="arcade-modal" role="dialog" aria-modal="true" aria-labelledby="arcade-title" hidden>
+    <div class="arcade-backdrop" data-arcade-close></div>
+    <div class="arcade-dialog" tabindex="-1">
+      <div class="arcade-header">
+        <div>
+          <div class="eyebrow"><span class="status-dot"></span> HARKS ARCADE · 3 GAMES</div>
+          <h2 id="arcade-title">Studio <em>arcade.</em></h2>
+        </div>
+        <div class="arcade-header-actions">
+          <button class="arcade-chip" id="arcade-sfx-btn" type="button" aria-pressed="true">SFX ON</button>
+          <button class="arcade-close" id="arcade-close-btn" type="button" aria-label="Close arcade">×</button>
+        </div>
+      </div>
+
+      <div class="arcade-tabs" role="tablist" aria-label="Choose a mini game">
+        <button class="arcade-tab active" type="button" role="tab" aria-selected="true" data-game="dial">
+          <span>01</span> Stop the Dial
+        </button>
+        <button class="arcade-tab" type="button" role="tab" aria-selected="false" data-game="catch">
+          <span>02</span> Catch the Frame
+        </button>
+        <button class="arcade-tab" type="button" role="tab" aria-selected="false" data-game="beat">
+          <span>03</span> Cut to the Beat
+        </button>
+      </div>
+
+      <!-- GAME 1: STOP THE DIAL -->
+      <section class="arcade-stage" data-game-panel="dial" aria-label="Stop the Dial game">
+        <div class="arcade-stats">
+          <div><small>STREAK</small><strong id="dial-streak">0</strong></div>
+          <div><small>BEST</small><strong id="dial-best">0</strong></div>
+          <div><small>LEVEL</small><strong id="dial-level">1</strong></div>
+        </div>
+        <div class="dial-wrap">
+          <canvas id="dial-canvas" width="320" height="320" aria-label="Spinning service dial"></canvas>
+          <div class="dial-feedback" id="dial-feedback">Tap or press Space to freeze inside the emerald zone</div>
+        </div>
+        <div class="arcade-controls">
+          <button class="button button-primary" id="dial-action-btn" type="button">Start Dial <span>▶</span></button>
+          <span class="arcade-hint">Shortcut: <kbd>Space</kbd></span>
+        </div>
+      </section>
+
+      <!-- GAME 2: CATCH THE FRAME -->
+      <section class="arcade-stage hidden" data-game-panel="catch" aria-label="Catch the Frame game">
+        <div class="arcade-stats">
+          <div><small>SCORE</small><strong id="catch-score">0</strong></div>
+          <div><small>BEST</small><strong id="catch-best">0</strong></div>
+          <div><small>TIME</small><strong id="catch-time">25s</strong></div>
+          <div><small>LIVES</small><strong id="catch-lives">♥♥♥</strong></div>
+        </div>
+        <div class="catch-wrap">
+          <canvas id="catch-canvas" width="640" height="340" aria-label="Catch the Frame arcade canvas"></canvas>
+          <div class="catch-overlay" id="catch-overlay">
+            <div class="catch-overlay-card">
+              <div class="eyebrow">9:16 REFLEX CHALLENGE</div>
+              <h3 id="catch-overlay-title">Catch the Frame</h3>
+              <p id="catch-overlay-desc">Catch emerald Reels (+10) &amp; gold Viral Hooks (+25). Dodge red Skip cards.</p>
+              <button class="button button-primary" id="catch-start-btn" type="button">Play 25s Run <span>▶</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="arcade-controls">
+          <span class="arcade-hint">Move: Drag, mouse, or <kbd>←</kbd> <kbd>→</kbd></span>
+          <span class="arcade-combo" id="catch-combo"></span>
+        </div>
+      </section>
+
+      <!-- GAME 3: CUT TO THE BEAT -->
+      <section class="arcade-stage hidden" data-game-panel="beat" aria-label="Cut to the Beat game">
+        <div class="arcade-stats">
+          <div><small>SCORE</small><strong id="beat-score">0</strong></div>
+          <div><small>BEST</small><strong id="beat-best">0</strong></div>
+          <div><small>COMBO</small><strong id="beat-combo">0×</strong></div>
+          <div><small>GRADE</small><strong id="beat-grade">—</strong></div>
+        </div>
+        <div class="beat-wrap">
+          <canvas id="beat-canvas" width="640" height="220" aria-label="120 BPM timeline rhythm canvas"></canvas>
+          <div class="dial-feedback" id="beat-feedback">Hit CUT right when each beat marker crosses the emerald razor line</div>
+        </div>
+        <div class="arcade-controls">
+          <button class="button button-primary" id="beat-action-btn" type="button">Start 120 BPM Edit <span>▶</span></button>
+          <span class="arcade-hint">Shortcut: <kbd>Space</kbd> or tap timeline</span>
+        </div>
+      </section>
+
+      <div class="arcade-footer">
+        <div class="arcade-footer-summary" id="arcade-footer-summary">High scores save locally in your browser.</div>
+        <a class="arcade-wa-link" id="arcade-share-btn" href="https://wa.me/916374915615?text=Hi%20HARKS%2C%20I%20just%20played%20the%20HARKS%20Studio%20Arcade!" target="_blank" rel="noopener">Send score on WhatsApp <span>↗</span></a>
+      </div>
+    </div>
+  </div>
+
   <script src="script.js"></script>
+  <script src="arcade.js"></script>
 </body>
 </html>
