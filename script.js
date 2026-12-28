@@ -193,3 +193,58 @@ if (emailBtn && form) {
     window.location.href = `mailto:jubinvfx@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
 }
+
+// Lightweight Google Analytics / Tag Manager event tracking (no PII sent)
+function trackEvent(eventName, params = {}) {
+  if (typeof window.gtag === 'function') {
+    window.gtag('event', eventName, params);
+  }
+}
+
+document.querySelectorAll('a[href*="wa.me"]').forEach(el => {
+  el.addEventListener('click', () => {
+    trackEvent('whatsapp_click', {
+      link_location: el.classList.contains('floating-whatsapp') ? 'floating_button' : 'page_link'
+    });
+  });
+});
+
+document.querySelectorAll('a[href*="instagram.com"]').forEach(el => {
+  el.addEventListener('click', () => {
+    trackEvent('instagram_click', { link_url: el.href });
+  });
+});
+
+document.querySelectorAll('a[href$=".pdf"]').forEach(el => {
+  el.addEventListener('click', () => {
+    trackEvent('rate_card_download', { file_name: 'HARKS-Rate-Card-2027.pdf' });
+  });
+});
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    trackEvent('pricing_tab_click', { tab: btn.dataset.tab || 'unknown' });
+  });
+});
+
+document.querySelectorAll('.quote-link').forEach(link => {
+  link.addEventListener('click', () => {
+    trackEvent('package_select', { plan: link.dataset.plan || 'unknown' });
+  });
+});
+
+if (form) {
+  form.addEventListener('submit', () => {
+    const service = (document.getElementById('service')?.value || 'General enquiry').trim();
+    trackEvent('enquiry_submit_whatsapp', { service });
+  });
+}
+
+if (emailBtn && form) {
+  emailBtn.addEventListener('click', () => {
+    if (!form.checkValidity()) return;
+    const service = (document.getElementById('service')?.value || 'General enquiry').trim();
+    trackEvent('enquiry_submit_email', { service });
+  });
+}
+
