@@ -326,14 +326,52 @@ if (courseForm) {
   });
 }
 
-// Learn Editing pop-up notice: clicking or closing navigates to the ₹99 payment section (#course)
+// Legacy single-page hash redirect on homepage -> dedicated pages
+const legacyHashMap = {
+  '#services': 'services.html',
+  '#work': 'work.html',
+  '#pricing': 'pricing.html',
+  '#course': 'course.html',
+  '#about': 'about.html',
+  '#contact': 'contact.html'
+};
+const isHomePage = document.body?.dataset?.page === 'home';
+const legacyTarget = isHomePage ? legacyHashMap[window.location.hash] : null;
+if (legacyTarget) {
+  window.location.replace(legacyTarget);
+}
+
+// Shared helper to prefill contact form service & message
+function prefillEnquiryPlan(plan) {
+  if (!plan) return;
+  const service = document.getElementById('service');
+  const message = document.getElementById('message');
+  if (service) {
+    for (const opt of service.options) {
+      if (opt.textContent.trim() === plan.trim()) {
+        service.value = opt.value || opt.textContent;
+        break;
+      }
+    }
+  }
+  if (message && !message.value.trim()) {
+    message.value = `Hi HARKS, I'm interested in ${plan}. Please share the next steps!`;
+  }
+}
+
+// Auto-prefill enquiry form when contact.html is opened with ?plan=...
+const planParam = new URLSearchParams(window.location.search).get('plan');
+if (planParam) {
+  prefillEnquiryPlan(planParam);
+}
+
+// Learn Editing pop-up notice: clicking or closing navigates to the dedicated ₹99 payment page (course.html)
 const editingNotice = document.getElementById('editing-notice');
 const editingNoticeCard = document.getElementById('editing-notice-card');
 const editingNoticeClose = document.getElementById('editing-notice-close');
 const editingNoticeCta = document.getElementById('editing-notice-cta');
-const courseSection = document.getElementById('course');
 
-if (editingNotice && courseSection) {
+if (editingNotice && !legacyTarget) {
   const NOTICE_KEY = 'harks_editing_notice_seen';
   let noticeSeen = false;
   try { noticeSeen = sessionStorage.getItem(NOTICE_KEY) === '1'; } catch (_) {}
@@ -347,14 +385,7 @@ if (editingNotice && courseSection) {
     editingNotice.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('notice-open');
     trackEvent('editing_notice_action', { action });
-    if (history.replaceState) {
-      history.replaceState(null, '', '#course');
-    } else {
-      window.location.hash = 'course';
-    }
-    setTimeout(() => {
-      courseSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 60);
+    window.location.href = 'course.html';
   }
 
   function showEditingNotice() {
@@ -365,7 +396,7 @@ if (editingNotice && courseSection) {
     trackEvent('editing_notice_impression');
   }
 
-  if (!noticeSeen && window.location.hash !== '#course') {
+  if (!noticeSeen) {
     setTimeout(showEditingNotice, 500);
   }
 
@@ -397,3 +428,45 @@ if (editingNotice && courseSection) {
   });
 }
 
+// Smart sticky 01-06 tabs bar: hide on scroll down, pop back on scroll up
+const topOptionsStrip = document.getElementById('top-options-strip');
+if (topOptionsStrip) {
+  let lastY = window.scrollY;
+  let ticking = false;
+  let isHidden = false;
+
+  function setStripHidden(hide) {
+    if (hide === isHidden) return;
+    isHidden = hide;
+    topOptionsStrip.classList.toggle('strip-hidden', hide);
+    if (!hide) {
+      topOptionsStrip.classList.remove('strip-pop');
+      void topOptionsStrip.offsetWidth;
+      topOptionsStrip.classList.add('strip-pop');
+    }
+  }
+
+  function handleStripScroll() {
+    const y = Math.max(0, window.scrollY);
+    const delta = y - lastY;
+    if (y <= 110) {
+      setStripHidden(false);
+    } else if (delta > 6) {
+      setStripHidden(true);
+    } else if (delta < -4) {
+      setStripHidden(false);
+    }
+    lastY = y;
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(handleStripScroll);
+      ticking = true;
+    }
+  }, { passive: true });
+
+  // Reveal strip immediately if focused via keyboard navigation
+  topOptionsStrip.addEventListener('focusin', () => setStripHidden(false));
+}
