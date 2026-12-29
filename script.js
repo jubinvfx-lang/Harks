@@ -50,7 +50,7 @@ if ('IntersectionObserver' in window) {
 // Top scroll-progress bar + header active nav scroll-spy
 const progressBar = document.getElementById('scroll-progress');
 const spyLinks = document.querySelectorAll('.nav a[href^="#"]');
-const spySections = ['services', 'work', 'pricing', 'about', 'contact']
+const spySections = ['services', 'work', 'pricing', 'course', 'about', 'contact']
   .map(id => document.getElementById(id))
   .filter(Boolean);
 
@@ -245,6 +245,155 @@ if (emailBtn && form) {
     if (!form.checkValidity()) return;
     const service = (document.getElementById('service')?.value || 'General enquiry').trim();
     trackEvent('enquiry_submit_email', { service });
+  });
+}
+
+// ₹99 Editing Course: Copy UPI ID with clipboard fallback
+const copyUpiBtn = document.getElementById('copy-upi-btn');
+const upiIdText = document.getElementById('upi-id-text');
+if (copyUpiBtn && upiIdText) {
+  copyUpiBtn.addEventListener('click', async () => {
+    const upi = upiIdText.textContent.trim();
+    let copied = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(upi);
+        copied = true;
+      } catch (_) {}
+    }
+    if (!copied) {
+      const tmp = document.createElement('textarea');
+      tmp.value = upi;
+      tmp.setAttribute('readonly', '');
+      tmp.style.position = 'fixed';
+      tmp.style.opacity = '0';
+      document.body.appendChild(tmp);
+      tmp.select();
+      try { copied = document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(tmp);
+    }
+    copyUpiBtn.textContent = copied ? 'Copied!' : 'Select ID';
+    copyUpiBtn.classList.toggle('copied', copied);
+    trackEvent('course_upi_copy', { ok: copied });
+    setTimeout(() => {
+      copyUpiBtn.textContent = 'Copy';
+      copyUpiBtn.classList.remove('copied');
+    }, 2200);
+  });
+}
+
+// ₹99 Editing Course: UPI app & QR download tracking
+const upiPayLink = document.getElementById('upi-pay-link');
+if (upiPayLink) {
+  upiPayLink.addEventListener('click', () => {
+    trackEvent('course_upi_pay_click', { amount: 99 });
+  });
+}
+
+const downloadQrBtn = document.getElementById('download-qr-btn');
+if (downloadQrBtn) {
+  downloadQrBtn.addEventListener('click', () => {
+    trackEvent('course_qr_download', { file_name: 'HARKS-99-Editing-Course-QR.png' });
+  });
+}
+
+// ₹99 Editing Course: Confirm seat via pre-filled WhatsApp message
+const courseForm = document.getElementById('course-form');
+const courseStatusEl = document.getElementById('course-form-status');
+if (courseForm) {
+  courseForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const name = (document.getElementById('course-name')?.value || '').trim();
+    const phone = (document.getElementById('course-phone')?.value || '').trim();
+    const level = (document.getElementById('course-level')?.value || 'Beginner').trim();
+    const utr = (document.getElementById('course-utr')?.value || '').trim();
+
+    const lines = [
+      'Hi HARKS! I paid ₹99 for the Editing Course.',
+      `Name: ${name}`,
+      `WhatsApp: ${phone}`,
+      `Editing level / app: ${level}`
+    ];
+    if (utr) lines.push(`UPI Transaction ID / UTR: ${utr}`);
+    lines.push('', 'Attaching my ₹99 payment screenshot here — please confirm my seat!');
+
+    const waUrl = `https://wa.me/916374915615?text=${encodeURIComponent(lines.join('\n'))}`;
+    if (courseStatusEl) {
+      courseStatusEl.textContent = 'Opening WhatsApp — attach your ₹99 payment screenshot to confirm your seat!';
+    }
+    trackEvent('course_enroll_whatsapp', { level });
+    window.open(waUrl, '_blank', 'noopener');
+  });
+}
+
+// Learn Editing pop-up notice: clicking or closing navigates to the ₹99 payment section (#course)
+const editingNotice = document.getElementById('editing-notice');
+const editingNoticeCard = document.getElementById('editing-notice-card');
+const editingNoticeClose = document.getElementById('editing-notice-close');
+const editingNoticeCta = document.getElementById('editing-notice-cta');
+const courseSection = document.getElementById('course');
+
+if (editingNotice && courseSection) {
+  const NOTICE_KEY = 'harks_editing_notice_seen';
+  let noticeSeen = false;
+  try { noticeSeen = sessionStorage.getItem(NOTICE_KEY) === '1'; } catch (_) {}
+
+  let noticeHandled = false;
+  function dismissNoticeAndGo(action) {
+    if (noticeHandled) return;
+    noticeHandled = true;
+    try { sessionStorage.setItem(NOTICE_KEY, '1'); } catch (_) {}
+    editingNotice.classList.remove('open');
+    editingNotice.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('notice-open');
+    trackEvent('editing_notice_action', { action });
+    if (history.replaceState) {
+      history.replaceState(null, '', '#course');
+    } else {
+      window.location.hash = 'course';
+    }
+    setTimeout(() => {
+      courseSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }
+
+  function showEditingNotice() {
+    editingNotice.classList.add('open');
+    editingNotice.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('notice-open');
+    if (editingNoticeCta) editingNoticeCta.focus({ preventScroll: true });
+    trackEvent('editing_notice_impression');
+  }
+
+  if (!noticeSeen && window.location.hash !== '#course') {
+    setTimeout(showEditingNotice, 500);
+  }
+
+  if (editingNoticeClose) {
+    editingNoticeClose.addEventListener('click', e => {
+      e.stopPropagation();
+      dismissNoticeAndGo('close_button');
+    });
+  }
+  if (editingNoticeCta) {
+    editingNoticeCta.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dismissNoticeAndGo('cta_button');
+    });
+  }
+  if (editingNoticeCard) {
+    editingNoticeCard.addEventListener('click', () => {
+      dismissNoticeAndGo('card_tap');
+    });
+  }
+  editingNotice.addEventListener('click', e => {
+    if (e.target === editingNotice) dismissNoticeAndGo('backdrop');
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && editingNotice.classList.contains('open')) {
+      dismissNoticeAndGo('escape');
+    }
   });
 }
 
