@@ -7,20 +7,11 @@ Official static website for **HARKS** (`@harks.agency`) — Chennai, Tamil Nadu,
 **WhatsApp:** https://wa.me/916374915615 (`+91 63749 15615`)  
 **Email:** `jubinvfx@gmail.com`
 
-## What's Included
-- `index.html` — Rebuilt site aligned with the live `@harks.agency` brand, real portfolio links, unified 2027 pricing tabs, and WhatsApp-first enquiry flow
-- `style.css` — Deep Forest Emerald (`#0E221B`), Cream (`#F2EFE7`), Champagne Gold (`#C9B98A`) & Signal Emerald (`#2CE58A`) design system
-- `script.js` — Mobile nav, interactive pricing tabs, package auto-prefill, WhatsApp + email enquiry submission, progressive scroll reveals
-- `assets/` — SVG favicon, `og-cover.png`, real Instagram Reel/Carousel thumbnails, and downloadable `HARKS-Rate-Card-2027.pdf`
-
-## Issues Fixed in This Rebuild
-- Removed unused legacy `styles.css` duplicate
-- Replaced conflicting pricing with the unified 2027 Rate Card (Shoot + Edit, Editing-Only, Full Retainers, `₹999` Trial Reel)
-- Removed all template placeholder text from `#work` and replaced with live `@harks.agency` Reels & client spotlight
-- Fixed overlapping About circular emblem using crisp SVG `<textPath>`
-- Fixed `<select>` dropdown chevron alignment and floating WhatsApp button footer overlap
-- Added `@harks.agency` Instagram links, Open Graph/Twitter preview tags, SVG favicon, and WhatsApp-first enquiry form
-- Switched scroll reveals to progressive enhancement so sections never appear blank
+## Design & Architecture
+- **Monochrome Editorial System (`style.css`)** — Pure `#000000` sticky header, footer, and subpage title banners; crisp `#FFFFFF` subpage canvas with `#414141` body copy; condensed uppercase **Anton** display typography paired with **Montserrat** light geometric sublines; signature rounded white outline buttons (`20px` radius)
+- **Full-Bleed Homepage (`index.html`)** — 5 stacked surrealist editorial strips with scroll-linked parallax (`assets/strip-*.jpg`), followed by the crisp white **₹99 Editing Course** UPI scanner band and a 5-column black footer
+- **Dedicated Subpages** — `about.html`, `services.html` (thin-stroke monochrome SVG line-icon grid + process), `work.html` (live `@harks.agency` Reels & client spotlight), `pricing.html` (unified 2027 rate card with interactive tabs), `course.html` (UPI QR scanner + seat confirmation), and `contact.html` (WhatsApp + email enquiry flow)
+- **Interactions (`script.js`)** — Mobile drawer navigation, scroll progress indicator, smooth parallax motion (with `prefers-reduced-motion` support), progressive scroll reveals, pricing tabs, UPI ID copy, WhatsApp/email prefill, GTM/GA4 events, and dismissible `₹99` course notice modal
 
 ## Publish with GitHub Pages
 Push to `main` and ensure **Settings → Pages** deploys from `main` / `/ (root)`.

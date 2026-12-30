@@ -1,16 +1,28 @@
-// Mobile navigation toggle
+// Mobile navigation toggle with body scroll lock
 const menuToggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.nav');
 if (menuToggle && nav) {
-  menuToggle.addEventListener('click', () => {
-    const open = nav.classList.toggle('open');
+  function setNavOpen(open) {
+    nav.classList.toggle('open', open);
     menuToggle.setAttribute('aria-expanded', String(open));
+    menuToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    document.body.classList.toggle('nav-open', open);
+  }
+  menuToggle.addEventListener('click', () => {
+    setNavOpen(!nav.classList.contains('open'));
   });
   nav.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      nav.classList.remove('open');
-      menuToggle.setAttribute('aria-expanded', 'false');
-    });
+    link.addEventListener('click', () => setNavOpen(false));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
+      setNavOpen(false);
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900 && nav.classList.contains('open')) {
+      setNavOpen(false);
+    }
   });
 }
 
@@ -18,7 +30,7 @@ if (menuToggle && nav) {
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = String(Math.max(2027, new Date().getFullYear()));
 
-// Progressive-enhancement staggered scroll reveal (never hides content if JS/observer lags)
+// Progressive-enhancement staggered scroll reveal
 if ('IntersectionObserver' in window) {
   const els = document.querySelectorAll('.reveal');
   const observer = new IntersectionObserver(entries => {
@@ -30,77 +42,61 @@ if ('IntersectionObserver' in window) {
       }
     });
   }, { threshold: 0.08 });
-  els.forEach((el, idx) => {
-    // Stagger sibling cards in grids cleanly
+
+  els.forEach(el => {
     const parent = el.parentElement;
     if (parent) {
       const sibIdx = Array.from(parent.children).indexOf(el);
       if (sibIdx > 0 && sibIdx < 8) {
-        el.style.transitionDelay = `${sibIdx * 70}ms`;
+        el.style.transitionDelay = `${sibIdx * 65}ms`;
       }
     }
     const rect = el.getBoundingClientRect();
-    if (rect.top > window.innerHeight * 0.98) {
+    if (rect.top > window.innerHeight * 0.96) {
       el.classList.add('pre-anim');
     }
     observer.observe(el);
   });
 }
 
-// Top scroll-progress bar + header active nav scroll-spy
+// Top scroll-progress bar + smooth full-bleed strip parallax
 const progressBar = document.getElementById('scroll-progress');
-const spyLinks = document.querySelectorAll('.nav a[href^="#"]');
-const spySections = ['services', 'work', 'pricing', 'course', 'about', 'contact']
-  .map(id => document.getElementById(id))
-  .filter(Boolean);
+const parallaxItems = Array.from(document.querySelectorAll('[data-parallax]'));
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let scrollTicking = false;
 
 function updateScrollUI() {
   const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
   if (progressBar) progressBar.style.width = `${pct}%`;
 
-  const y = window.scrollY + 180;
-  let current = '';
-  spySections.forEach(sec => {
-    if (sec.offsetTop <= y) current = sec.id;
-  });
-  spyLinks.forEach(a => {
-    const href = a.getAttribute('href');
-    if (href && href !== '#contact') {
-      a.classList.toggle('active', href === `#${current}`);
-    }
-  });
+  if (!reducedMotion && parallaxItems.length) {
+    const vh = window.innerHeight || 800;
+    parallaxItems.forEach(img => {
+      const strip = img.closest('.editorial-strip');
+      if (!strip) return;
+      const rect = strip.getBoundingClientRect();
+      if (rect.bottom < -120 || rect.top > vh + 120) return;
+      const speed = parseFloat(img.dataset.parallax || '0.14');
+      const centerOffset = rect.top + rect.height / 2 - vh / 2;
+      const shift = Math.max(-72, Math.min(72, -centerOffset * speed));
+      img.style.setProperty('--parallax-y', `${shift.toFixed(1)}px`);
+    });
+  }
+
+  scrollTicking = false;
 }
-window.addEventListener('scroll', updateScrollUI, { passive: true });
+
+window.addEventListener('scroll', () => {
+  if (!scrollTicking) {
+    window.requestAnimationFrame(updateScrollUI);
+    scrollTicking = true;
+  }
+}, { passive: true });
+window.addEventListener('resize', updateScrollUI, { passive: true });
 updateScrollUI();
 
-// Interactive desktop hero parallax following cursor
-const heroArt = document.querySelector('.hero-art');
-const markStage = document.querySelector('.mark-stage');
-if (heroArt && markStage && window.matchMedia('(pointer: fine)').matches) {
-  heroArt.addEventListener('mousemove', e => {
-    const r = heroArt.getBoundingClientRect();
-    const nx = (e.clientX - r.left) / r.width - 0.5;
-    const ny = (e.clientY - r.top) / r.height - 0.5;
-    markStage.style.transform = `translate3d(${nx * 18}px, ${ny * 14}px, 0)`;
-  });
-  heroArt.addEventListener('mouseleave', () => {
-    markStage.style.transition = 'transform 0.45s cubic-bezier(0.22,1,0.36,1)';
-    markStage.style.transform = 'translate3d(0, 0, 0)';
-    setTimeout(() => { markStage.style.transition = ''; }, 460);
-  });
-}
-
-// Cursor spotlight glow on service & pricing cards
-document.querySelectorAll('.service-card, .price-card').forEach(card => {
-  card.addEventListener('mousemove', e => {
-    const r = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    card.style.setProperty('--my', `${e.clientY - r.top}px`);
-  });
-});
-
-// Interactive pricing tabs (Shoot + Edit / Editing-Only / Full Retainers) with smooth enter animation
+// Interactive pricing tabs (Shoot + Edit / Editing-Only / Full Retainers)
 const tabBtns = document.querySelectorAll('.tab-btn');
 const panels = document.querySelectorAll('[data-panel]');
 tabBtns.forEach(btn => {
@@ -116,32 +112,41 @@ tabBtns.forEach(btn => {
       p.classList.toggle('hidden', !show);
       if (show) {
         p.classList.remove('panel-enter');
-        void p.offsetWidth; // trigger reflow to replay animation cleanly
+        void p.offsetWidth;
         p.classList.add('panel-enter');
       }
     });
   });
 });
 
-// Auto-prefill enquiry form when a user clicks any package button
-document.querySelectorAll('.quote-link').forEach(link => {
-  link.addEventListener('click', () => {
-    const service = document.getElementById('service');
-    const message = document.getElementById('message');
-    const plan = link.dataset.plan || '';
-    if (service && plan) {
-      for (const opt of service.options) {
-        if (opt.textContent.trim() === plan.trim()) {
-          service.value = opt.value || opt.textContent;
-          break;
-        }
+// Shared helper to prefill contact form service & message
+function prefillEnquiryPlan(plan) {
+  if (!plan) return;
+  const service = document.getElementById('service');
+  const message = document.getElementById('message');
+  if (service) {
+    for (const opt of service.options) {
+      if (opt.textContent.trim() === plan.trim()) {
+        service.value = opt.value || opt.textContent;
+        break;
       }
     }
-    if (message && !message.value.trim()) {
-      message.value = `Hi HARKS, I'm interested in ${plan}. Please share the next steps!`;
-    }
+  }
+  if (message && !message.value.trim()) {
+    message.value = `Hi HARKS, I'm interested in ${plan}. Please share the next steps!`;
+  }
+}
+
+document.querySelectorAll('.quote-link').forEach(link => {
+  link.addEventListener('click', () => {
+    prefillEnquiryPlan(link.dataset.plan || '');
   });
 });
+
+const planParam = new URLSearchParams(window.location.search).get('plan');
+if (planParam) {
+  prefillEnquiryPlan(planParam);
+}
 
 // Shared helper to collect validated form payload
 function getEnquiryPayload() {
@@ -152,7 +157,7 @@ function getEnquiryPayload() {
   return { name, phone, service, message };
 }
 
-// Primary submit -> pre-filled WhatsApp message (highest conversion on mobile!)
+// Primary submit -> pre-filled WhatsApp message
 const form = document.getElementById('enquiry-form');
 const statusEl = document.getElementById('form-status');
 if (form) {
@@ -282,7 +287,6 @@ if (copyUpiBtn && upiIdText) {
   });
 }
 
-// ₹99 Editing Course: UPI app & QR download tracking
 const upiPayLink = document.getElementById('upi-pay-link');
 if (upiPayLink) {
   upiPayLink.addEventListener('click', () => {
@@ -341,33 +345,8 @@ if (legacyTarget) {
   window.location.replace(legacyTarget);
 }
 
-// Shared helper to prefill contact form service & message
-function prefillEnquiryPlan(plan) {
-  if (!plan) return;
-  const service = document.getElementById('service');
-  const message = document.getElementById('message');
-  if (service) {
-    for (const opt of service.options) {
-      if (opt.textContent.trim() === plan.trim()) {
-        service.value = opt.value || opt.textContent;
-        break;
-      }
-    }
-  }
-  if (message && !message.value.trim()) {
-    message.value = `Hi HARKS, I'm interested in ${plan}. Please share the next steps!`;
-  }
-}
-
-// Auto-prefill enquiry form when contact.html is opened with ?plan=...
-const planParam = new URLSearchParams(window.location.search).get('plan');
-if (planParam) {
-  prefillEnquiryPlan(planParam);
-}
-
-// Learn Editing pop-up notice: clicking or closing navigates to the dedicated ₹99 payment page (course.html)
+// Learn Editing pop-up notice: close cleanly to keep browsing, CTA navigates to course.html
 const editingNotice = document.getElementById('editing-notice');
-const editingNoticeCard = document.getElementById('editing-notice-card');
 const editingNoticeClose = document.getElementById('editing-notice-close');
 const editingNoticeCta = document.getElementById('editing-notice-cta');
 
@@ -376,16 +355,12 @@ if (editingNotice && !legacyTarget) {
   let noticeSeen = false;
   try { noticeSeen = sessionStorage.getItem(NOTICE_KEY) === '1'; } catch (_) {}
 
-  let noticeHandled = false;
-  function dismissNoticeAndGo(action) {
-    if (noticeHandled) return;
-    noticeHandled = true;
+  function closeNotice(action) {
     try { sessionStorage.setItem(NOTICE_KEY, '1'); } catch (_) {}
     editingNotice.classList.remove('open');
     editingNotice.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('notice-open');
     trackEvent('editing_notice_action', { action });
-    window.location.href = 'course.html';
   }
 
   function showEditingNotice() {
@@ -397,76 +372,21 @@ if (editingNotice && !legacyTarget) {
   }
 
   if (!noticeSeen) {
-    setTimeout(showEditingNotice, 500);
+    setTimeout(showEditingNotice, 900);
   }
 
   if (editingNoticeClose) {
-    editingNoticeClose.addEventListener('click', e => {
-      e.stopPropagation();
-      dismissNoticeAndGo('close_button');
-    });
+    editingNoticeClose.addEventListener('click', () => closeNotice('close_button'));
   }
   if (editingNoticeCta) {
-    editingNoticeCta.addEventListener('click', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      dismissNoticeAndGo('cta_button');
-    });
-  }
-  if (editingNoticeCard) {
-    editingNoticeCard.addEventListener('click', () => {
-      dismissNoticeAndGo('card_tap');
-    });
+    editingNoticeCta.addEventListener('click', () => closeNotice('cta_button'));
   }
   editingNotice.addEventListener('click', e => {
-    if (e.target === editingNotice) dismissNoticeAndGo('backdrop');
+    if (e.target === editingNotice) closeNotice('backdrop');
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && editingNotice.classList.contains('open')) {
-      dismissNoticeAndGo('escape');
+      closeNotice('escape');
     }
   });
-}
-
-// Smart sticky 01-06 tabs bar: hide on scroll down, pop back on scroll up
-const topOptionsStrip = document.getElementById('top-options-strip');
-if (topOptionsStrip) {
-  let lastY = window.scrollY;
-  let ticking = false;
-  let isHidden = false;
-
-  function setStripHidden(hide) {
-    if (hide === isHidden) return;
-    isHidden = hide;
-    topOptionsStrip.classList.toggle('strip-hidden', hide);
-    if (!hide) {
-      topOptionsStrip.classList.remove('strip-pop');
-      void topOptionsStrip.offsetWidth;
-      topOptionsStrip.classList.add('strip-pop');
-    }
-  }
-
-  function handleStripScroll() {
-    const y = Math.max(0, window.scrollY);
-    const delta = y - lastY;
-    if (y <= 110) {
-      setStripHidden(false);
-    } else if (delta > 6) {
-      setStripHidden(true);
-    } else if (delta < -4) {
-      setStripHidden(false);
-    }
-    lastY = y;
-    ticking = false;
-  }
-
-  window.addEventListener('scroll', () => {
-    if (!ticking) {
-      window.requestAnimationFrame(handleStripScroll);
-      ticking = true;
-    }
-  }, { passive: true });
-
-  // Reveal strip immediately if focused via keyboard navigation
-  topOptionsStrip.addEventListener('focusin', () => setStripHidden(false));
 }
